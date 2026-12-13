@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ventas por producto · Mashgin</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --surface: #ffffff; --line: #e6e6e3; --line-2: #efefec;
+    --text: #191919; --text-2: #666666; --accent: #257de0; --accent-soft: #e8f1fc;
+    --neg: #c4302b; --radius: 10px;
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111111; --surface: #191919; --line: #2c2c2c; --line-2: #232323;
+      --text: #efefef; --text-2: #9c9c9c; --accent: #338ced; --accent-soft: #16263a; --neg: #eb6263; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--text-2); font-size: 13px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #fff3d6; color: #7a5200; margin-left: 6px; vertical-align: 2px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; margin-bottom: 16px; }
+  .seg { display: inline-flex; background: var(--line-2); border-radius: 8px; padding: 3px; }
+  .seg button { border: 0; background: transparent; color: var(--text-2); padding: 6px 14px; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .nav { display: inline-flex; align-items: center; gap: 4px; }
+  .nav .label { min-width: 230px; text-align: center; font-weight: 600; }
+  button.icon, button.btn, select, input { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; height: 34px; }
+  button.icon { width: 34px; cursor: pointer; font-size: 16px; }
+  button.btn { padding: 0 12px; cursor: pointer; font-weight: 600; }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  select, input { padding: 0 10px; }
+  .spacer { flex: 1; }
+  .field { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 13px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi .k { color: var(--text-2); font-size: 12px; margin-bottom: 6px; }
+  .kpi .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .kpi .h { color: var(--text-2); font-size: 12px; margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } .nav .label { min-width: 170px; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .card h2 { font-size: 14px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card h2 small { font-weight: 400; color: var(--text-2); font-size: 12px; }
+  .bars { display: flex; flex-direction: column; gap: 4px; }
+  .bar { display: grid; grid-template-columns: minmax(110px, 38%) 1fr 84px; align-items: center; gap: 10px; padding: 4px 6px; border-radius: 6px; cursor: default; }
+  .bar:hover { background: var(--line-2); }
+  .bar .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .track { height: 14px; position: relative; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .bar .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+  .tip { position: fixed; pointer-events: none; background: var(--text); color: var(--surface); padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.5; z-index: 10; opacity: 0; transition: opacity .1s; max-width: 260px; }
+  .tablebar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .tablebar input { width: 220px; }
+  .tscroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line-2); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+  th { font-size: 12px; color: var(--text-2); font-weight: 600; cursor: pointer; user-select: none; border-bottom: 1px solid var(--line); }
+  th .wk { display: block; font-weight: 400; font-size: 11px; }
+  th[data-sort]:hover { color: var(--text); }
+  tbody tr:hover td { background: var(--line-2); }
+  tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0; }
+  td.neg { color: var(--neg); }
+  td.muted { color: var(--text-2); }
+  .tag { display: inline-block; font-size: 11px; color: var(--text-2); border: 1px solid var(--line); border-radius: 99px; padding: 0 6px; margin-left: 6px; }
+  .state { padding: 40px; text-align: center; color: var(--text-2); }
+  .err { background: #fde8e8; color: #8a1c1c; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; display: none; }
+  .loading { opacity: .5; pointer-events: none; }
+  .offline { background: #fff3d6; color: #4a3400; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; line-height: 1.5; }
+  .offline pre { background: rgba(0,0,0,.06); padding: 10px 12px; border-radius: 8px; margin: 8px 0; overflow-x: auto; font-size: 13px; }
+  .offline code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; }
+  .lock { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 20; }
+  .lock form { background: var(--surface); padding: 22px; border-radius: 12px; width: 300px; display: flex; flex-direction: column; gap: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div>
+      <h1>Ventas por producto <span id="mockBadge" class="badge" hidden>DATOS DE PRUEBA</span></h1>
+      <div class="sub" id="scope">Conectando con Mashgin…</div>
+    </div>
+    <div class="sub" id="updated"></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Vista">
+      <button id="vWeek" aria-pressed="true">Semana</button>
+      <button id="vMonth" aria-pressed="false">Cierre de mes</button>
+    </div>
+    <div class="nav">
+      <button class="icon" id="prev" aria-label="Anterior">‹</button>
+      <div class="label" id="periodLabel">—</div>
+      <button class="icon" id="next" aria-label="Siguiente">›</button>
+      <button class="btn" id="today">Hoy</button>
+    </div>
+    <label class="field">Semana inicia
+      <select id="weekStart">
+        <option value="4">Jueves</option><option value="1">Lunes</option><option value="0">Domingo</option>
+      </select>
+    </label>
+    <div class="spacer"></div>
+    <button class="btn" id="refresh">Actualizar</button>
+    <button class="btn primary" id="export">Exportar CSV</button>
+  </div>
+
+  <div class="err" id="err"></div>
+  <div class="offline" id="offline" hidden>
+    <strong>Abriste el archivo directo, por eso ves datos de PRUEBA.</strong>
+    Para ver las ventas reales de Mashgin hay que correr el servidor. En la Terminal, dentro de la carpeta <code>mashgin-ventas</code>:
+    <pre>cp .env.example .env        # solo la primera vez: pon tu token y grupo en .env
+npm run dev                 # luego abre http://localhost:3000</pre>
+    <span>O súbelo a Vercel y abre la URL que te da.</span>
+  </div>
+
+  <div id="content">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>Top 10 productos <small>ventas netas</small></h2><div class="bars" id="topBars"></div></div>
+      <div class="card"><h2 id="trendTitle">Ventas por día <small>ventas netas</small></h2><div class="bars" id="trendBars"></div></div>
+    </div>
+    <div class="card">
+      <h2 id="tableTitle">Detalle por producto</h2>
+      <div class="tablebar">
+        <input type="search" id="search" placeholder="Buscar producto…" />
+        <div class="seg" role="group" aria-label="Métrica" id="metricSeg" hidden>
+          <button data-m="n" aria-pressed="true">$ Netas</button>
+          <button data-m="q" aria-pressed="false">Unidades</button>
+        </div>
+        <span class="sub" id="countLabel"></span>
+      </div>
+      <div class="tscroll"><table id="table"></table></div>
+    </div>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+<div class="lock" id="lock">
+  <form id="lockForm">
+    <strong>Clave del dashboard</strong>
+    <input type="password" id="lockInput" autocomplete="current-password" />
+    <button class="btn primary" type="submit">Entrar</button>
+  </form>
+</div>
+
+<script>
+(() => {
+  // ---------- utilities ----------
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  };
+  const money = new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD' });
+  const money0 = new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  const int = new Intl.NumberFormat('es-US', { maximumFractionDigits: 2 });
+  const pct = (v) => (Number.isFinite(v) ? (v * 100).toFixed(1) + '%' : '—');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const D = (s) => new Date(s + 'T00:00:00Z');
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+  const todayStr = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const fmtDay = (s, opts) => D(s).toLocaleDateString('es-US', { timeZone: 'UTC', ...opts });
+  const short = (s) => fmtDay(s, { day: 'numeric', month: 'short' });
+  const dow = (s) => fmtDay(s, { weekday: 'short' });
+
+  function weekRange(s, ws) {
+    const diff = (D(s).getUTCDay() - ws + 7) % 7;
+    const start = add(s, -diff);
+    return [start, add(start, 6)];
+  }
+  function monthRange(m) {
+    const [y, mo] = m.split('-').map(Number);
+    return [`${m}-01`, iso(new Date(Date.UTC(y, mo, 0)))];
+  }
+  function monthWeeks(m, ws) {
+    const [a, b] = monthRange(m);
+    const weeks = [];
+    for (let d = a; d <= b; d = add(d, 1)) {
+      const [s] = weekRange(d, ws);
+      let w = weeks[weeks.length - 1];
+      if (!w || w.key !== s) weeks.push((w = { key: s, from: d, to: d }));
+      w.to = d;
+    }
+    return weeks;
+  }
+
+  // ---------- state ----------
+  const state = {
+    view: store.get('view', 'week'),
+    ws: Number(store.get('weekStart', '4')),
+    anchor: todayStr(),
+    month: todayStr().slice(0, 7),
+    metric: 'n',
+    sort: { key: 'n', dir: -1 },
+    data: null,
+    cache: new Map(),
+  };
+  $('weekStart').value = String(state.ws);
+
+  function range() {
+    return state.view === 'week' ? weekRange(state.anchor, state.ws) : monthRange(state.month);
+  }
+
+  // ---------- data ----------
+  async function load(force) {
+    const [start, end] = range();
+    const key = start + '_' + end;
+    $('err').style.display = 'none';
+    if (!force && state.cache.has(key)) { state.data = state.cache.get(key); return render(); }
+    if (location.protocol === 'file:') {
+      showOffline();
+      state.data = demoData(start, end);
+      state.cache.set(key, state.data);
+      return render();
+    }
+    $('content').classList.add('loading');
+    $('scope').textContent = 'Descargando ventas de Mashgin…';
+    try {
+      const res = await fetch(`/api/sales?start=${start}&end=${end}`, { headers: { 'x-dashboard-key': store.get('dashKey', '') } });
+      if (res.status === 401) { $('lock').style.display = 'flex'; $('lockInput').focus(); return; }
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || res.statusText);
+      state.cache.set(key, body);
+      state.data = body;
+      render();
+    } catch (e) {
+      $('err').textContent = 'No se pudo cargar: ' + e.message;
+      $('err').style.display = 'block';
+      $('scope').textContent = '—';
+    } finally {
+      $('content').classList.remove('loading');
+    }
+  }
+
+  function aggregate(rows, from, to) {
+    const m = new Map();
+    for (const r of rows) {
+      if (r.d < from || r.d > to) continue;
+      const a = m.get(r.p) || { p: r.p, q: 0, g: 0, x: 0, n: 0 };
+      a.q += r.q; a.g += r.g; a.x += r.x; a.n += r.n;
+      m.set(r.p, a);
+    }
+    return [...m.values()];
+  }
+  function dayTotals(days, from, to) {
+    const t = { tx: 0, refunds: 0, total: 0, tax: 0 };
+    for (const [d, v] of Object.entries(days)) {
+      if (d < from || d > to) continue;
+      t.tx += v.tx; t.refunds += v.refunds; t.total += v.total; t.tax += v.tax;
+    }
+    return t;
+  }
+
+  // ---------- modo prueba (archivo abierto sin servidor) ----------
+  function showOffline() { $('offline').hidden = false; }
+  const DEMO = [
+    ['Margherita Pizza', 14.5, 'pizza', 9], ['Pepperoni Pizza', 15.5, 'pizza', 8], ['Classic Burger', 16, 'burger', 10],
+    ['Veggie Burger', 15, 'burger', 4], ['Carnitas Taco Plate', 13.5, 'taco', 7], ['Fish Taco Plate', 14.5, 'taco', 5],
+    ['Caesar Salad', 12, 'salad bar', 6], ['Build Your Own Salad', 13, 'salad bar', 6], ['Cold Brew', 5.5, 'beverage', 9],
+    ['Latte', 6, 'beverage', 8], ['Bottled Water', 3.5, 'beverage', 12], ['Chocolate Chip Cookie', 4, 'dessert', 7], ['Kettle Chips', 3, 'snack', 6],
+  ];
+  function demoData(start, end) {
+    const tz = 'America/Los_Angeles';
+    const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+    const days = {}, rows = new Map(), tags = {};
+    const W = DEMO.reduce((a, p) => a + p[3], 0);
+    for (let u = add(start, -1); u <= add(end, 1); u = add(u, 1)) {
+      let s = 0; for (const ch of u) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+      const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+      const wd = D(u).getUTCDay();
+      const n = Math.round((wd === 0 || wd === 6 ? 140 : 95) * (0.8 + rand() * 0.4));
+      for (let i = 0; i < n; i++) {
+        const hour = (17 + Math.floor(rand() * 9)) % 24;
+        const t = new Date(`${u}T${String(hour).padStart(2, '0')}:${String(Math.floor(rand() * 60)).padStart(2, '0')}:00Z`);
+        const k = 1 + Math.floor(rand() * 3);
+        const items = [];
+        for (let j = 0; j < k; j++) {
+          let r = rand() * W, p = DEMO[0];
+          for (const x of DEMO) if ((r -= x[3]) <= 0) { p = x; break; }
+          const count = rand() < 0.15 ? 2 : 1, gross = p[1] * count;
+          const disc = rand() < 0.08 ? Math.round(gross * 0.2 * 100) / 100 : 0;
+          items.push({ name: p[0], tag: p[2], count, gross, disc, tax: Math.round((gross - disc) * 0.095 * 100) / 100 });
+        }
+        const refunded = rand() < 0.015;
+        const d = fmt.format(t);
+        if (d < start || d > end) continue;
+        const sign = refunded ? -1 : 1;
+        const day = (days[d] ||= { tx: 0, refunds: 0, total: 0, tax: 0 });
+        refunded ? day.refunds++ : day.tx++;
+        for (const it of items) {
+          day.total += sign * (it.gross - it.disc + it.tax); day.tax += sign * it.tax;
+          const key = d + '|' + it.name;
+          const row = rows.get(key) || { d, p: it.name, q: 0, g: 0, x: 0, n: 0 };
+          row.q += sign * it.count; row.g += sign * it.gross; row.x += sign * it.disc; row.n += sign * (it.gross - it.disc);
+          rows.set(key, row); tags[it.name] = [it.tag];
+        }
+      }
+    }
+    return { start, end, tz, mock: true, scope: 'Datos de prueba (sin servidor)', generatedAt: new Date().toISOString(), days, rows: [...rows.values()], tags };
+  }
+
+  // ---------- render ----------
+  let table = { head: [], body: [], foot: [] }; // for CSV
+
+  function render() {
+    const d = state.data;
+    if (!d) return;
+    const [start, end] = [d.start, d.end];
+    $('mockBadge').hidden = !d.mock;
+    $('scope').textContent = `${d.scope} · Zona horaria ${d.tz}`;
+    $('updated').textContent = 'Actualizado ' + new Date(d.generatedAt).toLocaleTimeString('es-US', { hour: 'numeric', minute: '2-digit' });
+    $('periodLabel').textContent = state.view === 'week'
+      ? `${dow(start)} ${short(start)} – ${dow(end)} ${short(end)} ${end.slice(0, 4)}`
+      : fmtDay(start, { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
+
+    const prods = aggregate(d.rows, start, end);
+    const tot = prods.reduce((a, p) => ({ q: a.q + p.q, g: a.g + p.g, x: a.x + p.x, n: a.n + p.n }), { q: 0, g: 0, x: 0, n: 0 });
+    const t = dayTotals(d.days, start, end);
+    const tags = d.tags || {};
+
+    // KPIs
+    const kpis = [
+      ['Ventas netas', money.format(tot.n), 'sin impuestos, después de descuentos'],
+      ['Total cobrado', money.format(t.total), `incluye ${money0.format(t.tax)} de impuestos`],
+      ['Transacciones', int.format(t.tx), t.refunds ? `${t.refunds} reembolsadas` : 'sin reembolsos'],
+      ['Unidades vendidas', int.format(tot.q), `${prods.length} productos`],
+      ['Ticket promedio', t.tx ? money.format(t.total / t.tx) : '—', 'total cobrado / transacciones'],
+      ['Descuentos', money.format(tot.x), tot.g ? pct(tot.x / tot.g) + ' de ventas brutas' : ''],
+    ];
+    $('kpis').innerHTML = kpis.map(([k, v, h]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="h">${h}</div></div>`).join('');
+
+    // Top 10
+    const top = [...prods].sort((a, b) => b.n - a.n).slice(0, 10);
+    bars($('topBars'), top.map((p) => ({
+      label: p.p, value: p.n,
+      tip: `<b>${esc(p.p)}</b><br>${money.format(p.n)} netas<br>${int.format(p.q)} unidades<br>${pct(p.n / tot.n)} del total`,
+    })));
+
+    // Trend: by day (week) or by week (month)
+    if (state.view === 'week') {
+      $('trendTitle').innerHTML = 'Ventas por día <small>ventas netas</small>';
+      const items = [];
+      for (let x = start; x <= end; x = add(x, 1)) {
+        const n = d.rows.filter((r) => r.d === x).reduce((a, r) => a + r.n, 0);
+        const tx = (d.days[x] || {}).tx || 0;
+        items.push({ label: `${dow(x)} ${short(x)}`, value: n, tip: `<b>${dow(x)} ${short(x)}</b><br>${money.format(n)} netas<br>${tx} transacciones` });
+      }
+      bars($('trendBars'), items);
+    } else {
+      $('trendTitle').innerHTML = 'Ventas por semana <small>ventas netas</small>';
+      const weeks = monthWeeks(state.month, state.ws);
+      bars($('trendBars'), weeks.map((w, i) => {
+        const n = aggregate(d.rows, w.from, w.to).reduce((a, p) => a + p.n, 0);
+        const lbl = `Sem ${i + 1} · ${short(w.from)}–${short(w.to)}`;
+        return { label: lbl, value: n, tip: `<b>${lbl}</b><br>${money.format(n)} netas<br>${pct(n / tot.n)} del mes` };
+      }));
+    }
+
+    // Table
+    const q = $('search').value.trim().toLowerCase();
+    const filtered = prods.filter((p) => !q || p.p.toLowerCase().includes(q));
+    $('metricSeg').hidden = state.view !== 'month';
+    if (state.view === 'week') renderWeekTable(filtered, tot, tags);
+    else renderMonthTable(filtered, tot, tags, d.rows);
+    $('countLabel').textContent = `${filtered.length} de ${prods.length} productos`;
+  }
+
+  function sortRows(list, getter) {
+    const { key, dir } = state.sort;
+    return [...list].sort((a, b) => {
+      const va = getter(a, key), vb = getter(b, key);
+      return typeof va === 'string' ? dir * va.localeCompare(vb) : dir * (va - vb);
+    });
+  }
+  const arrow = (k) => (state.sort.key === k ? (state.sort.dir < 0 ? ' ↓' : ' ↑') : '');
+  const cell = (v, f) => `<td class="${v < 0 ? 'neg' : v === 0 ? 'muted' : ''}">${f(v)}</td>`;
+  const nameCell = (p, tags) => `<td>${esc(p)}${(tags[p] || []).slice(0, 2).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</td>`;
+
+  function renderWeekTable(list, tot, tags) {
+    $('tableTitle').textContent = 'Detalle semanal por producto';
+    const cols = [['p', 'Producto'], ['q', 'Unidades'], ['g', 'Ventas brutas'], ['x', 'Descuentos'], ['n', 'Ventas netas'], ['s', '% del total']];
+    const rows = sortRows(list, (r, k) => (k === 's' ? r.n : r[k]));
+    $('table').innerHTML =
+      `<thead><tr>${cols.map(([k, l]) => `<th data-sort="${k}">${l}${arrow(k)}</th>`).join('')}</tr></thead>` +
+      `<tbody>${rows.map((r) => `<tr>${nameCell(r.p, tags)}${cell(r.q, int.format)}${cell(r.g, money.format)}${cell(r.x, money.format)}${cell(r.n, money.format)}<td>${pct(r.n / tot.n)}</td></tr>`).join('') || '<tr><td colspan="6" class="state">Sin ventas en este periodo</td></tr>'}</tbody>` +
+      `<tfoot><tr><td>Total semana</td><td>${int.format(tot.q)}</td><td>${money.format(tot.g)}</td><td>${money.format(tot.x)}</td><td>${money.format(tot.n)}</td><td>100%</td></tr></tfoot>`;
+    table = {
+      head: cols.map((c) => c[1]),
+      body: rows.map((r) => [r.p, r.q, r.g.toFixed(2), r.x.toFixed(2), r.n.toFixed(2), (r.n / tot.n * 100).toFixed(1)]),
+      foot: ['Total semana', tot.q, tot.g.toFixed(2), tot.x.toFixed(2), tot.n.toFixed(2), '100'],
+    };
+  }
+
+  function renderMonthTable(list, tot, tags, allRows) {
+    $('tableTitle').textContent = 'Cierre de mes: producto por semana';
+    const m = state.metric;
+    const f = m === 'n' ? money.format : int.format;
+    const weeks = monthWeeks(state.month, state.ws);
+    const byWeek = weeks.map((w) => new Map(aggregate(allRows, w.from, w.to).map((p) => [p.p, p])));
+    const val = (p, i) => (byWeek[i].get(p) || {})[m] || 0;
+    const rows = sortRows(list, (r, k) => (k === 'p' ? r.p : k.startsWith('w') ? val(r.p, +k.slice(1)) : r[k]));
+    const weekTot = weeks.map((_, i) => [...byWeek[i].values()].reduce((a, p) => a + p[m], 0));
+
+    $('table').innerHTML =
+      `<thead><tr><th data-sort="p">Producto${arrow('p')}</th>` +
+      weeks.map((w, i) => `<th data-sort="w${i}">Sem ${i + 1}${arrow('w' + i)}<span class="wk">${short(w.from)}–${short(w.to)}</span></th>`).join('') +
+      `<th data-sort="q">Total unidades${arrow('q')}</th><th data-sort="n">Total mes $${arrow('n')}</th><th data-sort="n">% del mes</th></tr></thead>` +
+      `<tbody>${rows.map((r) => `<tr>${nameCell(r.p, tags)}${weeks.map((_, i) => cell(val(r.p, i), f)).join('')}${cell(r.q, int.format)}${cell(r.n, money.format)}<td>${pct(r.n / tot.n)}</td></tr>`).join('') || `<tr><td colspan="${weeks.length + 4}" class="state">Sin ventas en este mes</td></tr>`}</tbody>` +
+      `<tfoot><tr><td>Total del mes</td>${weekTot.map((v) => `<td>${f(v)}</td>`).join('')}<td>${int.format(tot.q)}</td><td>${money.format(tot.n)}</td><td>100%</td></tr></tfoot>`;
+    const fx = (v) => (m === 'n' ? v.toFixed(2) : v);
+    table = {
+      head: ['Producto', ...weeks.map((w, i) => `Sem ${i + 1} (${w.from} a ${w.to}) ${m === 'n' ? '$' : 'unid.'}`), 'Total unidades', 'Total mes $', '% del mes'],
+      body: rows.map((r) => [r.p, ...weeks.map((_, i) => fx(val(r.p, i))), r.q, r.n.toFixed(2), (r.n / tot.n * 100).toFixed(1)]),
+      foot: ['Total del mes', ...weekTot.map(fx), tot.q, tot.n.toFixed(2), '100'],
+    };
+  }
+
+  function bars(el, items) {
+    if (!items.length) { el.innerHTML = '<div class="state">Sin ventas en este periodo</div>'; return; }
+    const max = Math.max(...items.map((i) => i.value), 0) || 1;
+    el.innerHTML = items.map((i, k) => `
+      <div class="bar" data-k="${k}">
+        <div class="n" title="${esc(i.label)}">${esc(i.label)}</div>
+        <div class="track"><div class="fill" style="width:${Math.max(0, i.value / max * 100)}%"></div></div>
+        <div class="val">${money0.format(i.value)}</div>
+      </div>`).join('');
+    el.querySelectorAll('.bar').forEach((b) => {
+      const it = items[+b.dataset.k];
+      b.addEventListener('mousemove', (e) => showTip(it.tip, e));
+      b.addEventListener('mouseleave', hideTip);
+    });
+  }
+  const tip = $('tip');
+  function showTip(html, e) {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+    tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+  }
+  function hideTip() { tip.style.opacity = 0; }
+
+  // ---------- CSV ----------
+  function exportCsv() {
+    if (!state.data) return;
+    const q = (v) => { const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const lines = [table.head, ...table.body, table.foot].map((r) => r.map(q).join(','));
+    const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    const [s, e] = range();
+    a.href = URL.createObjectURL(blob);
+    a.download = state.view === 'week' ? `ventas_semana_${s}_a_${e}.csv` : `cierre_mes_${state.month}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ---------- events ----------
+  function setView(v) {
+    state.view = v; store.set('view', v);
+    $('vWeek').setAttribute('aria-pressed', v === 'week');
+    $('vMonth').setAttribute('aria-pressed', v === 'month');
+    state.sort = { key: 'n', dir: -1 };
+    load();
+  }
+  function shift(n) {
+    if (state.view === 'week') state.anchor = add(state.anchor, 7 * n);
+    else {
+      const [y, m] = state.month.split('-').map(Number);
+      state.month = iso(new Date(Date.UTC(y, m - 1 + n, 1))).slice(0, 7);
+    }
+    load();
+  }
+  $('vWeek').onclick = () => setView('week');
+  $('vMonth').onclick = () => setView('month');
+  $('prev').onclick = () => shift(-1);
+  $('next').onclick = () => shift(1);
+  $('today').onclick = () => { state.anchor = todayStr(); state.month = state.anchor.slice(0, 7); load(); };
+  $('refresh').onclick = () => load(true);
+  $('export').onclick = exportCsv;
+  $('weekStart').onchange = (e) => { state.ws = Number(e.target.value); store.set('weekStart', e.target.value); load(); };
+  $('search').oninput = render;
+  $('metricSeg').querySelectorAll('button').forEach((b) => (b.onclick = () => {
+    state.metric = b.dataset.m;
+    $('metricSeg').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    render();
+  }));
+  $('table').addEventListener('click', (e) => {
+    const th = e.target.closest('th[data-sort]');
+    if (!th) return;
+    const k = th.dataset.sort;
+    state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : k === 'p' ? 1 : -1 };
+    render();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowLeft') shift(-1);
+    if (e.key === 'ArrowRight') shift(1);
+  });
+  $('lockForm').onsubmit = (e) => {
+    e.preventDefault();
+    store.set('dashKey', $('lockInput').value);
+    $('lock').style.display = 'none';
+    state.cache.clear();
+    load(true);
+  };
+
+  setView(state.view);
+})();
+</script>
+</body>
+</html>
