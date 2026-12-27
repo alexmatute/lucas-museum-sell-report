@@ -41,4 +41,4 @@ http
     res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
     fs.createReadStream(file).pipe(res);
   })
-  .listen(process.env.PORT || 3000, () => console.log(`Dashboard en http://localhost:${process.env.PORT || 3000}`));
+  .listen(process.env.PORT || 3000, () => console.log(`Dashboard at http://localhost:${process.env.PORT || 3000}`));

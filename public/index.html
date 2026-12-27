@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Ventas por producto · Mashgin</title>
+<title>Sales by product · Mashgin</title>
 <style>
   :root {
     --bg: #f6f6f4; --surface: #ffffff; --line: #e6e6e3; --line-2: #efefec;
@@ -82,55 +82,55 @@
 <div class="wrap" id="app">
   <header>
     <div>
-      <h1>Ventas por producto <span id="mockBadge" class="badge" hidden>DATOS DE PRUEBA</span></h1>
-      <div class="sub" id="scope">Conectando con Mashgin…</div>
+      <h1>Sales by product <span id="mockBadge" class="badge" hidden>TEST DATA</span></h1>
+      <div class="sub" id="scope">Connecting to Mashgin…</div>
     </div>
     <div class="sub" id="updated"></div>
   </header>
 
   <div class="toolbar">
-    <div class="seg" role="group" aria-label="Vista">
-      <button id="vWeek" aria-pressed="true">Semana</button>
-      <button id="vMonth" aria-pressed="false">Cierre de mes</button>
+    <div class="seg" role="group" aria-label="View">
+      <button id="vWeek" aria-pressed="true">Week</button>
+      <button id="vMonth" aria-pressed="false">Month-end close</button>
     </div>
     <div class="nav">
-      <button class="icon" id="prev" aria-label="Anterior">‹</button>
+      <button class="icon" id="prev" aria-label="Previous">‹</button>
       <div class="label" id="periodLabel">—</div>
-      <button class="icon" id="next" aria-label="Siguiente">›</button>
-      <button class="btn" id="today">Hoy</button>
+      <button class="icon" id="next" aria-label="Next">›</button>
+      <button class="btn" id="today">Today</button>
     </div>
-    <label class="field">Semana inicia
+    <label class="field">Week starts
       <select id="weekStart">
-        <option value="4">Jueves</option><option value="1">Lunes</option><option value="0">Domingo</option>
+        <option value="4">Thursday</option><option value="1">Monday</option><option value="0">Sunday</option>
       </select>
     </label>
     <div class="spacer"></div>
-    <button class="btn" id="refresh">Actualizar</button>
-    <button class="btn primary" id="export">Exportar CSV</button>
+    <button class="btn" id="refresh">Refresh</button>
+    <button class="btn primary" id="export">Export CSV</button>
   </div>
 
   <div class="err" id="err"></div>
   <div class="offline" id="offline" hidden>
-    <strong>Abriste el archivo directo, por eso ves datos de PRUEBA.</strong>
-    Para ver las ventas reales de Mashgin hay que correr el servidor. En la Terminal, dentro de la carpeta <code>mashgin-ventas</code>:
-    <pre>cp .env.example .env        # solo la primera vez: pon tu token y grupo en .env
-npm run dev                 # luego abre http://localhost:3000</pre>
-    <span>O súbelo a Vercel y abre la URL que te da.</span>
+    <strong>You opened the file directly, so you are seeing TEST data.</strong>
+    To see real Mashgin sales, run the server. In a terminal, inside the <code>lucas-museum-sell-report</code> folder:
+    <pre>cp .env.example .env        # first time only: put your token and group in .env
+npm run dev                 # then open http://localhost:3000</pre>
+    <span>Or deploy it to Vercel and open the URL it gives you.</span>
   </div>
 
   <div id="content">
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
-      <div class="card"><h2>Top 10 productos <small>ventas netas</small></h2><div class="bars" id="topBars"></div></div>
-      <div class="card"><h2 id="trendTitle">Ventas por día <small>ventas netas</small></h2><div class="bars" id="trendBars"></div></div>
+      <div class="card"><h2>Top 10 products <small>net sales</small></h2><div class="bars" id="topBars"></div></div>
+      <div class="card"><h2 id="trendTitle">Sales by day <small>net sales</small></h2><div class="bars" id="trendBars"></div></div>
     </div>
     <div class="card">
-      <h2 id="tableTitle">Detalle por producto</h2>
+      <h2 id="tableTitle">Product details</h2>
       <div class="tablebar">
-        <input type="search" id="search" placeholder="Buscar producto…" />
-        <div class="seg" role="group" aria-label="Métrica" id="metricSeg" hidden>
-          <button data-m="n" aria-pressed="true">$ Netas</button>
-          <button data-m="q" aria-pressed="false">Unidades</button>
+        <input type="search" id="search" placeholder="Search products…" />
+        <div class="seg" role="group" aria-label="Metric" id="metricSeg" hidden>
+          <button data-m="n" aria-pressed="true">Net $</button>
+          <button data-m="q" aria-pressed="false">Units</button>
         </div>
         <span class="sub" id="countLabel"></span>
       </div>
@@ -141,9 +141,9 @@ npm run dev                 # luego abre http://localhost:3000</pre>
 <div class="tip" id="tip"></div>
 <div class="lock" id="lock">
   <form id="lockForm">
-    <strong>Clave del dashboard</strong>
+    <strong>Dashboard password</strong>
     <input type="password" id="lockInput" autocomplete="current-password" />
-    <button class="btn primary" type="submit">Entrar</button>
+    <button class="btn primary" type="submit">Sign in</button>
   </form>
 </div>
 
@@ -155,9 +155,9 @@ npm run dev                 # luego abre http://localhost:3000</pre>
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch {} },
   };
-  const money = new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD' });
-  const money0 = new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-  const int = new Intl.NumberFormat('es-US', { maximumFractionDigits: 2 });
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const money0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  const int = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
   const pct = (v) => (Number.isFinite(v) ? (v * 100).toFixed(1) + '%' : '—');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -165,7 +165,7 @@ npm run dev                 # luego abre http://localhost:3000</pre>
   const iso = (d) => d.toISOString().slice(0, 10);
   const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
   const todayStr = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const fmtDay = (s, opts) => D(s).toLocaleDateString('es-US', { timeZone: 'UTC', ...opts });
+  const fmtDay = (s, opts) => D(s).toLocaleDateString('en-US', { timeZone: 'UTC', ...opts });
   const short = (s) => fmtDay(s, { day: 'numeric', month: 'short' });
   const dow = (s) => fmtDay(s, { weekday: 'short' });
 
@@ -220,7 +220,7 @@ npm run dev                 # luego abre http://localhost:3000</pre>
       return render();
     }
     $('content').classList.add('loading');
-    $('scope').textContent = 'Descargando ventas de Mashgin…';
+    $('scope').textContent = 'Loading sales from Mashgin…';
     try {
       const res = await fetch(`/api/sales?start=${start}&end=${end}`, { headers: { 'x-dashboard-key': store.get('dashKey', '') } });
       if (res.status === 401) { $('lock').style.display = 'flex'; $('lockInput').focus(); return; }
@@ -230,7 +230,7 @@ npm run dev                 # luego abre http://localhost:3000</pre>
       state.data = body;
       render();
     } catch (e) {
-      $('err').textContent = 'No se pudo cargar: ' + e.message;
+      $('err').textContent = 'Could not load: ' + e.message;
       $('err').style.display = 'block';
       $('scope').textContent = '—';
     } finally {
@@ -257,7 +257,7 @@ npm run dev                 # luego abre http://localhost:3000</pre>
     return t;
   }
 
-  // ---------- modo prueba (archivo abierto sin servidor) ----------
+  // ---------- test mode (file opened without the server) ----------
   function showOffline() { $('offline').hidden = false; }
   const DEMO = [
     ['Margherita Pizza', 14.5, 'pizza', 9], ['Pepperoni Pizza', 15.5, 'pizza', 8], ['Classic Burger', 16, 'burger', 10],
@@ -302,7 +302,7 @@ npm run dev                 # luego abre http://localhost:3000</pre>
         }
       }
     }
-    return { start, end, tz, mock: true, scope: 'Datos de prueba (sin servidor)', generatedAt: new Date().toISOString(), days, rows: [...rows.values()], tags };
+    return { start, end, tz, mock: true, scope: 'Test data (no server)', generatedAt: new Date().toISOString(), days, rows: [...rows.values()], tags };
   }
 
   // ---------- render ----------
@@ -313,10 +313,10 @@ npm run dev                 # luego abre http://localhost:3000</pre>
     if (!d) return;
     const [start, end] = [d.start, d.end];
     $('mockBadge').hidden = !d.mock;
-    $('scope').textContent = `${d.scope} · Zona horaria ${d.tz}`;
-    $('updated').textContent = 'Actualizado ' + new Date(d.generatedAt).toLocaleTimeString('es-US', { hour: 'numeric', minute: '2-digit' });
+    $('scope').textContent = `${d.scope} · Time zone ${d.tz}`;
+    $('updated').textContent = 'Updated ' + new Date(d.generatedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     $('periodLabel').textContent = state.view === 'week'
-      ? `${dow(start)} ${short(start)} – ${dow(end)} ${short(end)} ${end.slice(0, 4)}`
+      ? `${dow(start)} ${short(start)} – ${dow(end)} ${short(end)}, ${end.slice(0, 4)}`
       : fmtDay(start, { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
 
     const prods = aggregate(d.rows, start, end);
@@ -326,12 +326,12 @@ npm run dev                 # luego abre http://localhost:3000</pre>
 
     // KPIs
     const kpis = [
-      ['Ventas netas', money.format(tot.n), 'sin impuestos, después de descuentos'],
-      ['Total cobrado', money.format(t.total), `incluye ${money0.format(t.tax)} de impuestos`],
-      ['Transacciones', int.format(t.tx), t.refunds ? `${t.refunds} reembolsadas` : 'sin reembolsos'],
-      ['Unidades vendidas', int.format(tot.q), `${prods.length} productos`],
-      ['Ticket promedio', t.tx ? money.format(t.total / t.tx) : '—', 'total cobrado / transacciones'],
-      ['Descuentos', money.format(tot.x), tot.g ? pct(tot.x / tot.g) + ' de ventas brutas' : ''],
+      ['Net sales', money.format(tot.n), 'before tax, after discounts'],
+      ['Total collected', money.format(t.total), `includes ${money0.format(t.tax)} in tax`],
+      ['Transactions', int.format(t.tx), t.refunds ? `${t.refunds} refunded` : 'no refunds'],
+      ['Units sold', int.format(tot.q), `${prods.length} products`],
+      ['Average ticket', t.tx ? money.format(t.total / t.tx) : '—', 'total collected / transactions'],
+      ['Discounts', money.format(tot.x), tot.g ? pct(tot.x / tot.g) + ' of gross sales' : ''],
     ];
     $('kpis').innerHTML = kpis.map(([k, v, h]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="h">${h}</div></div>`).join('');
 
@@ -339,26 +339,26 @@ npm run dev                 # luego abre http://localhost:3000</pre>
     const top = [...prods].sort((a, b) => b.n - a.n).slice(0, 10);
     bars($('topBars'), top.map((p) => ({
       label: p.p, value: p.n,
-      tip: `<b>${esc(p.p)}</b><br>${money.format(p.n)} netas<br>${int.format(p.q)} unidades<br>${pct(p.n / tot.n)} del total`,
+      tip: `<b>${esc(p.p)}</b><br>${money.format(p.n)} net<br>${int.format(p.q)} units<br>${pct(p.n / tot.n)} of total`,
     })));
 
     // Trend: by day (week) or by week (month)
     if (state.view === 'week') {
-      $('trendTitle').innerHTML = 'Ventas por día <small>ventas netas</small>';
+      $('trendTitle').innerHTML = 'Sales by day <small>net sales</small>';
       const items = [];
       for (let x = start; x <= end; x = add(x, 1)) {
         const n = d.rows.filter((r) => r.d === x).reduce((a, r) => a + r.n, 0);
         const tx = (d.days[x] || {}).tx || 0;
-        items.push({ label: `${dow(x)} ${short(x)}`, value: n, tip: `<b>${dow(x)} ${short(x)}</b><br>${money.format(n)} netas<br>${tx} transacciones` });
+        items.push({ label: `${dow(x)} ${short(x)}`, value: n, tip: `<b>${dow(x)} ${short(x)}</b><br>${money.format(n)} net<br>${tx} transactions` });
       }
       bars($('trendBars'), items);
     } else {
-      $('trendTitle').innerHTML = 'Ventas por semana <small>ventas netas</small>';
+      $('trendTitle').innerHTML = 'Sales by week <small>net sales</small>';
       const weeks = monthWeeks(state.month, state.ws);
       bars($('trendBars'), weeks.map((w, i) => {
         const n = aggregate(d.rows, w.from, w.to).reduce((a, p) => a + p.n, 0);
-        const lbl = `Sem ${i + 1} · ${short(w.from)}–${short(w.to)}`;
-        return { label: lbl, value: n, tip: `<b>${lbl}</b><br>${money.format(n)} netas<br>${pct(n / tot.n)} del mes` };
+        const lbl = `Week ${i + 1} · ${short(w.from)}–${short(w.to)}`;
+        return { label: lbl, value: n, tip: `<b>${lbl}</b><br>${money.format(n)} net<br>${pct(n / tot.n)} of month` };
       }));
     }
 
@@ -368,7 +368,7 @@ npm run dev                 # luego abre http://localhost:3000</pre>
     $('metricSeg').hidden = state.view !== 'month';
     if (state.view === 'week') renderWeekTable(filtered, tot, tags);
     else renderMonthTable(filtered, tot, tags, d.rows);
-    $('countLabel').textContent = `${filtered.length} de ${prods.length} productos`;
+    $('countLabel').textContent = `${filtered.length} of ${prods.length} products`;
   }
 
   function sortRows(list, getter) {
@@ -383,22 +383,22 @@ npm run dev                 # luego abre http://localhost:3000</pre>
   const nameCell = (p, tags) => `<td>${esc(p)}${(tags[p] || []).slice(0, 2).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</td>`;
 
   function renderWeekTable(list, tot, tags) {
-    $('tableTitle').textContent = 'Detalle semanal por producto';
-    const cols = [['p', 'Producto'], ['q', 'Unidades'], ['g', 'Ventas brutas'], ['x', 'Descuentos'], ['n', 'Ventas netas'], ['s', '% del total']];
+    $('tableTitle').textContent = 'Weekly details by product';
+    const cols = [['p', 'Product'], ['q', 'Units'], ['g', 'Gross sales'], ['x', 'Discounts'], ['n', 'Net sales'], ['s', '% of total']];
     const rows = sortRows(list, (r, k) => (k === 's' ? r.n : r[k]));
     $('table').innerHTML =
       `<thead><tr>${cols.map(([k, l]) => `<th data-sort="${k}">${l}${arrow(k)}</th>`).join('')}</tr></thead>` +
-      `<tbody>${rows.map((r) => `<tr>${nameCell(r.p, tags)}${cell(r.q, int.format)}${cell(r.g, money.format)}${cell(r.x, money.format)}${cell(r.n, money.format)}<td>${pct(r.n / tot.n)}</td></tr>`).join('') || '<tr><td colspan="6" class="state">Sin ventas en este periodo</td></tr>'}</tbody>` +
-      `<tfoot><tr><td>Total semana</td><td>${int.format(tot.q)}</td><td>${money.format(tot.g)}</td><td>${money.format(tot.x)}</td><td>${money.format(tot.n)}</td><td>100%</td></tr></tfoot>`;
+      `<tbody>${rows.map((r) => `<tr>${nameCell(r.p, tags)}${cell(r.q, int.format)}${cell(r.g, money.format)}${cell(r.x, money.format)}${cell(r.n, money.format)}<td>${pct(r.n / tot.n)}</td></tr>`).join('') || '<tr><td colspan="6" class="state">No sales in this period</td></tr>'}</tbody>` +
+      `<tfoot><tr><td>Week total</td><td>${int.format(tot.q)}</td><td>${money.format(tot.g)}</td><td>${money.format(tot.x)}</td><td>${money.format(tot.n)}</td><td>100%</td></tr></tfoot>`;
     table = {
       head: cols.map((c) => c[1]),
       body: rows.map((r) => [r.p, r.q, r.g.toFixed(2), r.x.toFixed(2), r.n.toFixed(2), (r.n / tot.n * 100).toFixed(1)]),
-      foot: ['Total semana', tot.q, tot.g.toFixed(2), tot.x.toFixed(2), tot.n.toFixed(2), '100'],
+      foot: ['Week total', tot.q, tot.g.toFixed(2), tot.x.toFixed(2), tot.n.toFixed(2), '100'],
     };
   }
 
   function renderMonthTable(list, tot, tags, allRows) {
-    $('tableTitle').textContent = 'Cierre de mes: producto por semana';
+    $('tableTitle').textContent = 'Month-end close: product by week';
     const m = state.metric;
     const f = m === 'n' ? money.format : int.format;
     const weeks = monthWeeks(state.month, state.ws);
@@ -408,21 +408,21 @@ npm run dev                 # luego abre http://localhost:3000</pre>
     const weekTot = weeks.map((_, i) => [...byWeek[i].values()].reduce((a, p) => a + p[m], 0));
 
     $('table').innerHTML =
-      `<thead><tr><th data-sort="p">Producto${arrow('p')}</th>` +
-      weeks.map((w, i) => `<th data-sort="w${i}">Sem ${i + 1}${arrow('w' + i)}<span class="wk">${short(w.from)}–${short(w.to)}</span></th>`).join('') +
-      `<th data-sort="q">Total unidades${arrow('q')}</th><th data-sort="n">Total mes $${arrow('n')}</th><th data-sort="n">% del mes</th></tr></thead>` +
-      `<tbody>${rows.map((r) => `<tr>${nameCell(r.p, tags)}${weeks.map((_, i) => cell(val(r.p, i), f)).join('')}${cell(r.q, int.format)}${cell(r.n, money.format)}<td>${pct(r.n / tot.n)}</td></tr>`).join('') || `<tr><td colspan="${weeks.length + 4}" class="state">Sin ventas en este mes</td></tr>`}</tbody>` +
-      `<tfoot><tr><td>Total del mes</td>${weekTot.map((v) => `<td>${f(v)}</td>`).join('')}<td>${int.format(tot.q)}</td><td>${money.format(tot.n)}</td><td>100%</td></tr></tfoot>`;
+      `<thead><tr><th data-sort="p">Product${arrow('p')}</th>` +
+      weeks.map((w, i) => `<th data-sort="w${i}">Week ${i + 1}${arrow('w' + i)}<span class="wk">${short(w.from)}–${short(w.to)}</span></th>`).join('') +
+      `<th data-sort="q">Total units${arrow('q')}</th><th data-sort="n">Month total $${arrow('n')}</th><th data-sort="n">% of month</th></tr></thead>` +
+      `<tbody>${rows.map((r) => `<tr>${nameCell(r.p, tags)}${weeks.map((_, i) => cell(val(r.p, i), f)).join('')}${cell(r.q, int.format)}${cell(r.n, money.format)}<td>${pct(r.n / tot.n)}</td></tr>`).join('') || `<tr><td colspan="${weeks.length + 4}" class="state">No sales this month</td></tr>`}</tbody>` +
+      `<tfoot><tr><td>Month total</td>${weekTot.map((v) => `<td>${f(v)}</td>`).join('')}<td>${int.format(tot.q)}</td><td>${money.format(tot.n)}</td><td>100%</td></tr></tfoot>`;
     const fx = (v) => (m === 'n' ? v.toFixed(2) : v);
     table = {
-      head: ['Producto', ...weeks.map((w, i) => `Sem ${i + 1} (${w.from} a ${w.to}) ${m === 'n' ? '$' : 'unid.'}`), 'Total unidades', 'Total mes $', '% del mes'],
+      head: ['Product', ...weeks.map((w, i) => `Week ${i + 1} (${w.from} to ${w.to}) ${m === 'n' ? '$' : 'units'}`), 'Total units', 'Month total $', '% of month'],
       body: rows.map((r) => [r.p, ...weeks.map((_, i) => fx(val(r.p, i))), r.q, r.n.toFixed(2), (r.n / tot.n * 100).toFixed(1)]),
-      foot: ['Total del mes', ...weekTot.map(fx), tot.q, tot.n.toFixed(2), '100'],
+      foot: ['Month total', ...weekTot.map(fx), tot.q, tot.n.toFixed(2), '100'],
     };
   }
 
   function bars(el, items) {
-    if (!items.length) { el.innerHTML = '<div class="state">Sin ventas en este periodo</div>'; return; }
+    if (!items.length) { el.innerHTML = '<div class="state">No sales in this period</div>'; return; }
     const max = Math.max(...items.map((i) => i.value), 0) || 1;
     el.innerHTML = items.map((i, k) => `
       <div class="bar" data-k="${k}">
@@ -453,7 +453,7 @@ npm run dev                 # luego abre http://localhost:3000</pre>
     const a = document.createElement('a');
     const [s, e] = range();
     a.href = URL.createObjectURL(blob);
-    a.download = state.view === 'week' ? `ventas_semana_${s}_a_${e}.csv` : `cierre_mes_${state.month}.csv`;
+    a.download = state.view === 'week' ? `weekly_sales_${s}_to_${e}.csv` : `month_end_close_${state.month}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
