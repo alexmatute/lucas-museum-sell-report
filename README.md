@@ -7,7 +7,9 @@ Dashboard for viewing **weekly sales by product** and the **month-end close** (p
 - **Week view:** net sales, total collected, transactions, units, average ticket and discounts; top 10 products; sales by day; table by product (units, gross, discounts, net, % of total).
 - **Month-end close:** table of each product by week of the month (in $ or units), monthly totals and a grand total row; sales by week.
 - Configurable week start (Thursday by default, or Monday/Sunday).
-- Product search, sortable columns, **Export CSV** (opens in Excel with accents).
+- **Category tabs** by Mashgin tag: beverage, tacos, the-grill, salad-bar, pizza, pasta, soft-serve and oodles-noodles. A tab filters the whole dashboard, the printout and the CSV. Each product counts in one category; anything without those tags goes to "Other". Edit `CATEGORIES` in `public/index.html` to change the list.
+- Search by product or category (also applies to the printout and CSV), sortable columns, **Export CSV** (opens in Excel with accents).
+- **Print / PDF:** clean print layout (week in portrait, month in landscape); choose "Save as PDF" in the print dialog.
 
 ## How the numbers are calculated
 
