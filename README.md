@@ -14,13 +14,13 @@ Dashboard for viewing **weekly sales by product** and the **month-end close** (p
 | Metric | Source in Mashgin |
 |---|---|
 | Units | `items[].count` |
-| Gross sales | `items[].total_price` (before discount and tax) |
+| Gross sales | `items[].total_price` + `items[].discount_total` (before discount and tax) |
 | Discounts | `items[].discount_total` |
-| Net sales | gross − discounts (no tax) |
-| Total collected | `transaction.total` (with tax) |
+| Net sales | `items[].total_price` (already discounted, no tax) |
+| Total collected | `transaction.total` (with tax) − refunds |
 | Transactions | transactions with `status = complete` |
 
-- Transactions with `status = refunded` are **subtracted** (negative), the same way your original script did it.
+- A refunded sale arrives **twice** with the same `id`: the original (`complete`) and a `refunded` copy, where returned items have a negative `count` and the money returned is a negative tender. Only the returned items and amount are **subtracted**, on the day of the refund (which can be later than the sale).
 - Each sale is assigned to the day of its `payment_time` in the `TIMEZONE` time zone. Since the API only accepts 1 day (UTC) per call, the server downloads one extra day on each side and filters. That way, sales after 4 pm in LA (which are already "tomorrow" in UTC) don't land on the wrong day.
 - Calls respect the 5 requests/second limit and are paginated (`has_more`).
 

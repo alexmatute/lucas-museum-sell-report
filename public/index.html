@@ -290,14 +290,14 @@ npm run dev                 # then open http://localhost:3000</pre>
         const refunded = rand() < 0.015;
         const d = fmt.format(t);
         if (d < start || d > end) continue;
-        const sign = refunded ? -1 : 1;
         const day = (days[d] ||= { tx: 0, refunds: 0, total: 0, tax: 0 });
-        refunded ? day.refunds++ : day.tx++;
+        day.tx++;
+        if (refunded) { day.refunds++; continue; } // the sale and its refund cancel out
         for (const it of items) {
-          day.total += sign * (it.gross - it.disc + it.tax); day.tax += sign * it.tax;
+          day.total += it.gross - it.disc + it.tax; day.tax += it.tax;
           const key = d + '|' + it.name;
           const row = rows.get(key) || { d, p: it.name, q: 0, g: 0, x: 0, n: 0 };
-          row.q += sign * it.count; row.g += sign * it.gross; row.x += sign * it.disc; row.n += sign * (it.gross - it.disc);
+          row.q += it.count; row.g += it.gross; row.x += it.disc; row.n += it.gross - it.disc;
           rows.set(key, row); tags[it.name] = [it.tag];
         }
       }
