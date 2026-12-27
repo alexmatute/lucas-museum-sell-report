@@ -245,7 +245,7 @@ npm run dev                 # then open http://localhost:3000</pre>
   // "tacos" goes before "the-grill" because Guacamole Add on sometimes carries both.
   const CATEGORIES = [
     ['beverage', 'Beverage'], ['tacos', 'Tacos'], ['the-grill', 'The Grill'], ['salad-bar', 'Salad Bar'],
-    ['pizza', 'Pizza'], ['pasta', 'Pasta'], ['soft-serve', 'Soft Serve'], ['oodles-noodles', 'Oodles Noodles'],
+    ['pizza', 'Pizza'], ['soft-serve', 'Soft Serve'], ['oodles-noodles', 'Oodles Noodles'],
   ];
   const OTHER = 'Other';
   const categoryOf = (tags) => (CATEGORIES.find(([t]) => (tags || []).includes(t)) || [])[1] || OTHER;
